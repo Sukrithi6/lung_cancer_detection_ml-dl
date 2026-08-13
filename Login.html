@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Log in — LungViora</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Inter', sans-serif; background: #F7F6F2; color: #231F3D; line-height: 1.5; min-height: 100vh; display: flex; flex-direction: column; }
+  .display { font-family: 'Space Grotesk', sans-serif; font-weight: 500; letter-spacing: -0.01em; }
+  .mono { font-family: 'JetBrains Mono', monospace; }
+  .icon { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle; }
+
+  header.site-header {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(247,246,242,0.95); backdrop-filter: blur(8px);
+    border-bottom: 1px solid #E5E2D8;
+  }
+  .nav-inner { display: flex; align-items: center; justify-content: space-between; padding: 18px 32px; max-width: 1100px; margin: 0 auto; }
+  .logo { display: flex; align-items: center; gap: 9px; text-decoration: none; color: inherit; }
+  .logo-mark { width: 32px; height: 32px; border-radius: 8px; background: #3B3573; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .logo-mark svg { width: 18px; height: 18px; stroke: #fff; }
+  .logo-text { font-size: 17px; }
+  nav.links { display: flex; align-items: center; gap: 20px; }
+  nav.links a.navlink { color: #5A5570; text-decoration: none; font-size: 14px; }
+  nav.links a.navlink:hover { color: #231F3D; }
+
+  main { flex: 1; display: flex; align-items: center; justify-content: center; padding: 40px 24px; }
+  .login-card { width: 100%; max-width: 380px; background: #fff; border: 1px solid #E5E2D8; border-radius: 16px; padding: 40px 32px; }
+  .login-logo { display: flex; align-items: center; gap: 9px; margin-bottom: 6px; }
+  .login-logo .logo-mark { width: 34px; height: 34px; }
+  .login-title { font-size: 19px; }
+  .login-sub { font-size: 12.5px; color: #8B8598; margin: 0 0 28px; text-transform: uppercase; letter-spacing: 0.04em; }
+
+  .field { margin-bottom: 16px; }
+  .field label { display: block; font-size: 12.5px; color: #5A5570; margin-bottom: 6px; }
+  .field input {
+    width: 100%; box-sizing: border-box; background: #F7F6F2; border: 1px solid #E5E2D8;
+    border-radius: 8px; padding: 11px 12px; font-size: 14px; color: #231F3D; font-family: 'Inter', sans-serif;
+    outline: none; transition: border-color 0.15s;
+  }
+  .field input:focus { border-color: #3B3573; }
+
+  .btn-submit {
+    width: 100%; background: #3B3573; color: #fff; border: none; padding: 12px;
+    border-radius: 8px; font-size: 14.5px; font-weight: 500; cursor: pointer;
+    font-family: 'Inter', sans-serif; display: flex; align-items: center; justify-content: center; gap: 6px;
+    margin-top: 8px;
+  }
+  .btn-submit svg { width: 18px; height: 18px; stroke: #fff; }
+  .btn-submit:hover { opacity: 0.93; }
+
+  .status-row { display: flex; align-items: center; gap: 8px; margin-top: 24px; padding-top: 20px; border-top: 1px solid #E5E2D8; }
+  .status-dot { width: 7px; height: 7px; border-radius: 50%; background: #5DCAA5; }
+  .status-text { font-size: 11.5px; color: #8B8598; }
+
+  .error-msg { display: none; background: #FAECE7; color: #993C1D; font-size: 12.5px; padding: 10px 12px; border-radius: 8px; margin-bottom: 16px; }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="nav-inner">
+    <a href="index.html" class="logo">
+      <img src="assets/lungviora-icon-v2.png" alt="LungViora" style="height:32px; width:32px; object-fit:contain;">
+      <span class="display logo-text">LungViora</span>
+    </a>
+    <nav class="links">
+      <a href="index.html" class="navlink">Back to home</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="login-card">
+    <div class="login-logo">
+      <img src="assets/lungviora-icon-v2.png" alt="LungViora" style="height:40px; width:40px; object-fit:contain;">
+      <span class="display login-title">LungViora</span>
+    </div>
+    <p class="login-sub mono">Chest CT classification & Grad-CAM</p>
+
+    <div class="error-msg" id="errorMsg">Enter a username and password to continue.</div>
+
+    <div class="field">
+      <label for="username">Username</label>
+      <input type="text" id="username" placeholder="lungviora">
+    </div>
+    <div class="field">
+      <label for="password">Password</label>
+      <input type="password" id="password" placeholder="Enter your password">
+    </div>
+
+    <button class="btn-submit" onclick="handleLogin()">
+      Log in
+      <svg class="icon" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </button>
+
+    <div class="status-row">
+      <div class="status-dot" id="statusDot" style="background:#8B8598;"></div>
+      <span class="status-text mono" id="statusText">checking backend...</span>
+    </div>
+  </div>
+</main>
+
+<script>
+// Update this URL each time you restart your Colab backend (ngrok free URLs change on restart)
+const BACKEND_URL = "https://blustery-thousand-hertz.ngrok-free.dev";
+
+async function checkBackend() {
+  const dot = document.getElementById('statusDot');
+  const text = document.getElementById('statusText');
+  try {
+    const response = await fetch(BACKEND_URL + "/", {
+      method: 'GET',
+      headers: { 'ngrok-skip-browser-warning': 'true' }
+    });
+    if (response.ok) {
+      dot.style.background = '#5DCAA5';
+      text.textContent = 'backend: connected';
+    } else {
+      dot.style.background = '#E24B4A';
+      text.textContent = 'backend: not connected';
+    }
+  } catch (error) {
+    dot.style.background = '#E24B4A';
+    text.textContent = 'backend: not connected';
+  }
+}
+
+checkBackend();
+
+function handleLogin() {
+  const DEMO_USERNAME = "lungviora";
+  const DEMO_PASSWORD = "123456";
+
+  const username = document.getElementById('username').value.trim();
+  const password = document.getElementById('password').value.trim();
+  const errorMsg = document.getElementById('errorMsg');
+
+  if (!username || !password) {
+    errorMsg.textContent = 'Enter a username and password to continue.';
+    errorMsg.style.display = 'block';
+    return;
+  }
+
+  if (username !== DEMO_USERNAME || password !== DEMO_PASSWORD) {
+    errorMsg.textContent = 'Incorrect username or password.';
+    errorMsg.style.display = 'block';
+    return;
+  }
+
+  errorMsg.style.display = 'none';
+  sessionStorage.setItem('lungscan_user', username);
+  window.location.href = 'predict.html';
+}
+
+document.getElementById('password').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') handleLogin();
+});
+</script>
+
+</body>
+</html>
